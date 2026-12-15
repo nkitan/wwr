@@ -1,6 +1,6 @@
 # Utilities for force analysis
-calculate_suspension_forces.py -  code for force calculations on a suspension system <br>
-calculate_forces_resolved.py - code for x,y,z resolved forces on a suspension system
+scripts/calculate_suspension_forces.py -  code for force calculations on a suspension system <br>
+scripts/calculate_forces_resolved.py - code for x,y,z resolved forces on a suspension system
 
 ##### USAGE
 1. Make sure you have all required packages installed
@@ -10,5 +10,5 @@ calculate_forces_resolved.py - code for x,y,z resolved forces on a suspension sy
 
 2. Run the program with python
    ``` bash
-   $ python calculate_suspension_forces.py
+   $ python scripts/calculate_suspension_forces.py
    ```
