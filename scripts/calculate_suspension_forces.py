@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 import matplotlib.pyplot as plt
 from sympy import init_printing
@@ -94,60 +95,69 @@ def get_array():
 
 
 # MAIN
-
-# force vector [N]
-force_vector = np.array([0, 0, 2000]) # (270 * 1.5g) / 4
-'''
-print("ENTER FORCE ARRAY: ") 
-force_vector = get_array()
-'''
-# Suspension hardpoints x,y,z coordinates [mm]
-
-O = np.array([688.01, 581.77, 19.297])    # origin
-
-Q = np.array([618.636, 515.149, 177.997]) # Tie rod
-H = np.array([650.677, 105.501, 199.891]) # Tie Rod
-
-B = np.array([705.539, 468.673, 317.419]) # upper wishbone ball joint
-E = np.array([566.520, 254.836, 303.502]) # Upper Wishbone Contact towards front 
-D = np.array([821.874, 317.636, 333.584]) # Upper wishbone Contact towards rear
+def main():
+    global ax0, ax1, ax2
+    parser = argparse.ArgumentParser(description="Calculate suspension forces for the hardcoded hardpoints/force vector and plot them.")
+    parser.parse_args()
 
 
-A = np.array([686.254, 494.591, 130.327]) # lower wishbone ball joint
-G = np.array([570.364, 261.602, 126.679]) # Lower wishbone Contact towards front
-K = np.array([878.68, 266.265, 126.902])  # Lower wishbone Contact towards rear
 
-I = np.array([708.706,439.173,276.889])   # Pushrod lower 
-J = np.array([689.133,423.238,141.498])   # Pushrod Upper
+    # force vector [N]
+    force_vector = np.array([0, 0, 2000]) # (270 * 1.5g) / 4
+    '''
+    print("ENTER FORCE ARRAY: ") 
+    force_vector = get_array()
+    '''
+    # Suspension hardpoints x,y,z coordinates [mm]
 
-'''
-print("ENTER 11 COORDINATES: ")
-O = get_array() 
-A = get_array() 
-B = get_array() 
-Q = get_array() 
-D = get_array() 
-E = get_array() 
-K = get_array() 
-G = get_array() 
-H = get_array() 
-I = get_array() 
-J = get_array()  
-'''
+    O = np.array([688.01, 581.77, 19.297])    # origin
 
-coordinates = O, A, B, Q, D, E, K, G, H, I, J
+    Q = np.array([618.636, 515.149, 177.997]) # Tie rod
+    H = np.array([650.677, 105.501, 199.891]) # Tie Rod
 
-fig = plt.figure(figsize=(15, 15/3))
-ax0, ax1, ax2 = fig.subplots(ncols=3)
+    B = np.array([705.539, 468.673, 317.419]) # upper wishbone ball joint
+    E = np.array([566.520, 254.836, 303.502]) # Upper Wishbone Contact towards front 
+    D = np.array([821.874, 317.636, 333.584]) # Upper wishbone Contact towards rear
 
-plot_vector(K, A, 'r', '$R_K$')
-plot_vector(G, A, 'r', '$R_G$')
-plot_vector(D, B, 'b', '$R_D$')
-plot_vector(E, B, 'b', '$R_E$')
-plot_vector(H, Q, 'g', '$R_H$')
-plot_vector(J, I, 'purple', '$R_J$')
 
-results = susp_forces(coordinates, force_vector)
-print(results)
-fig.show()
+    A = np.array([686.254, 494.591, 130.327]) # lower wishbone ball joint
+    G = np.array([570.364, 261.602, 126.679]) # Lower wishbone Contact towards front
+    K = np.array([878.68, 266.265, 126.902])  # Lower wishbone Contact towards rear
 
+    I = np.array([708.706,439.173,276.889])   # Pushrod lower 
+    J = np.array([689.133,423.238,141.498])   # Pushrod Upper
+
+    '''
+    print("ENTER 11 COORDINATES: ")
+    O = get_array() 
+    A = get_array() 
+    B = get_array() 
+    Q = get_array() 
+    D = get_array() 
+    E = get_array() 
+    K = get_array() 
+    G = get_array() 
+    H = get_array() 
+    I = get_array() 
+    J = get_array()  
+    '''
+
+    coordinates = O, A, B, Q, D, E, K, G, H, I, J
+
+    fig = plt.figure(figsize=(15, 15/3))
+    ax0, ax1, ax2 = fig.subplots(ncols=3)
+
+    plot_vector(K, A, 'r', '$R_K$')
+    plot_vector(G, A, 'r', '$R_G$')
+    plot_vector(D, B, 'b', '$R_D$')
+    plot_vector(E, B, 'b', '$R_E$')
+    plot_vector(H, Q, 'g', '$R_H$')
+    plot_vector(J, I, 'purple', '$R_J$')
+
+    results = susp_forces(coordinates, force_vector)
+    print(results)
+    fig.show()
+
+
+if __name__ == "__main__":
+    main()
