@@ -12,3 +12,7 @@ scripts/calculate_forces_resolved.py - code for x,y,z resolved forces on a suspe
    ``` bash
    $ python scripts/calculate_suspension_forces.py
    ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
