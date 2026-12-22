@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WWR — Real-Time Suspension Treadmill Simulator</title>
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --panel: rgba(17, 24, 39, 0.86);
+        --border: rgba(255, 255, 255, 0.12);
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+      #canvas-root { position: fixed; inset: 0; }
+      .hud {
+        position: fixed; top: 16px; left: 16px; width: 290px;
+        background: var(--panel); backdrop-filter: blur(10px);
+        border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+        display: flex; flex-direction: column; gap: 10px; font-size: 12px;
+      }
+      .hud h1 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+      .hud label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+      .row { display: flex; justify-content: space-between; align-items: center; }
+      .hud select, .hud input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .hud select { background: #0f172a; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+      .btns { display: flex; gap: 8px; }
+      button {
+        flex: 1; border: 1px solid var(--border); border-radius: 8px;
+        background: #1e293b; color: var(--fg); padding: 7px 10px; cursor: pointer; font-weight: 600;
+      }
+      button.primary { background: var(--accent); color: #082f49; border-color: transparent; }
+      .stats {
+        position: fixed; right: 16px; top: 16px; width: 220px;
+        background: var(--panel); backdrop-filter: blur(10px);
+        border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+        font-size: 12px; display: flex; flex-direction: column; gap: 6px;
+      }
+      .stat { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+      .stat span:first-child { color: var(--muted); }
+      .stat span:last-child { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-root"></div>
+
+    <aside class="hud">
+      <h1>WWR Suspension Treadmill</h1>
+      <label>
+        <span>Bump Shape</span>
+        <select id="shape">
+          <option value="speed_bump">Speed Bump</option>
+          <option value="sine_wave">Sine Wave</option>
+          <option value="pothole">Pothole</option>
+          <option value="washboard">Washboard</option>
+          <option value="step">Step Curb</option>
+        </select>
+      </label>
+      <label>
+        <div class="row"><span>Road Speed</span><span id="speed-val">8.0 m/s</span></div>
+        <input id="speed" type="range" min="1" max="24" step="0.5" value="8" />
+      </label>
+      <label>
+        <div class="row"><span>Bump Height / Depth</span><span id="height-val">0.12 m</span></div>
+        <input id="height" type="range" min="0.02" max="0.28" step="0.01" value="0.12" />
+      </label>
+      <label>
+        <div class="row"><span>Bump Width</span><span id="width-val">1.10 m</span></div>
+        <input id="width" type="range" min="0.4" max="3.0" step="0.05" value="1.1" />
+      </label>
+      <label>
+        <div class="row"><span>Bump Spacing</span><span id="spacing-val">5.0 m</span></div>
+        <input id="spacing" type="range" min="2.0" max="10.0" step="0.2" value="5.0" />
+      </label>
+      <label>
+        <div class="row"><span>Spring Rate (k)</span><span id="spring-val">28 kN/m</span></div>
+        <input id="spring" type="range" min="12000" max="60000" step="1000" value="28000" />
+      </label>
+      <label>
+        <div class="row"><span>Damper (c)</span><span id="damper-val">3200 N·s/m</span></div>
+        <input id="damper" type="range" min="800" max="8000" step="200" value="3200" />
+      </label>
+      <div class="btns">
+        <button id="toggle" class="primary">Pause</button>
+        <button id="reset">Reset</button>
+      </div>
+    </aside>
+
+    <aside class="stats">
+      <div class="stat"><span>Road Elevation</span><span id="st-road">0.00 cm</span></div>
+      <div class="stat"><span>Wheel Travel</span><span id="st-wheel">0.00 cm</span></div>
+      <div class="stat"><span>Chassis Heave</span><span id="st-chassis">0.00 cm</span></div>
+      <div class="stat"><span>Tire Force</span><span id="st-tire">0 N</span></div>
+      <div class="stat"><span>Susp. Force</span><span id="st-susp">0 N</span></div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
