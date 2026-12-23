@@ -1,19 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { DEFAULT_PARAMS, sampleRoad, stepQuarterCar } from './physics.js';
 
-const params = {
-  shape: 'speed_bump',
-  speed: 8.0,
-  height: 0.12,
-  width: 1.1,
-  spacing: 5.0,
-  springK: 28000,
-  damperC: 3200,
-  tireK: 180000,
-  sprungMass: 250,
-  unsprungMass: 35,
-  paused: false,
-};
+const params = { ...DEFAULT_PARAMS };
 
 const sim = {
   distance: 0,
@@ -21,26 +10,8 @@ const sim = {
   vS: 0,
   zU: 0,
   vU: 0,
+  wheelAngle: 0,
 };
-
-function sampleRoad(x) {
-  if (params.shape === 'sine_wave') {
-    return params.height * 0.5 * (1 + Math.sin((2 * Math.PI * x) / params.spacing));
-  }
-  if (params.shape === 'washboard') {
-    return params.height * 0.5 * Math.sin((2 * Math.PI * x) / Math.max(0.35, params.width));
-  }
-  const phase = ((x % params.spacing) + params.spacing) % params.spacing;
-  const halfW = params.width * 0.5;
-  const dist = Math.abs(phase - params.spacing * 0.5);
-  if (params.shape === 'speed_bump') {
-    return dist >= halfW ? 0 : params.height * Math.pow(Math.cos((dist / halfW) * (Math.PI * 0.5)), 2);
-  }
-  if (params.shape === 'pothole') {
-    return dist >= halfW ? 0 : -params.height * Math.pow(Math.cos((dist / halfW) * (Math.PI * 0.5)), 2);
-  }
-  return dist < halfW ? params.height : 0;
-}
 
 // Three.js scene
 const root = document.getElementById('canvas-root');
@@ -190,6 +161,8 @@ document.getElementById('reset').addEventListener('click', () => {
   sim.vS = 0;
   sim.zU = 0;
   sim.vU = 0;
+  sim.wheelAngle = 0;
+  wheelGroup.rotation.z = 0;
 });
 
 const stRoad = document.getElementById('st-road');
@@ -204,7 +177,7 @@ function animate(now) {
   const dt = Math.min(0.03, (now - lastTime) / 1000);
   lastTime = now;
 
-  let roadZ = sampleRoad(sim.distance);
+  let roadZ = sampleRoad(sim.distance, params);
   let fTire = 0;
   let fSusp = 0;
 
@@ -213,24 +186,24 @@ function animate(now) {
     const h = dt / subSteps;
     for (let i = 0; i < subSteps; i += 1) {
       sim.distance += params.speed * h;
-      roadZ = sampleRoad(sim.distance);
-      fSusp = -params.springK * (sim.zS - sim.zU) - params.damperC * (sim.vS - sim.vU);
-      fTire = params.tireK * (roadZ - sim.zU);
-      const aS = fSusp / params.sprungMass;
-      const aU = (fTire - fSusp) / params.unsprungMass;
-      sim.vS += aS * h;
-      sim.zS += sim.vS * h;
-      sim.vU += aU * h;
-      sim.zU += sim.vU * h;
+      roadZ = sampleRoad(sim.distance, params);
+      const next = stepQuarterCar(sim, roadZ, params, h);
+      sim.zS = next.zS;
+      sim.vS = next.vS;
+      sim.zU = next.zU;
+      sim.vU = next.vU;
+      fSusp = next.fSusp;
+      fTire = next.fTire;
     }
-    wheelGroup.rotation.z -= (params.speed * dt) / wheelRadius;
+    sim.wheelAngle -= (params.speed * dt) / wheelRadius;
+    wheelGroup.rotation.z = sim.wheelAngle;
   }
 
   // Deform treadmill road vertices
   const pos = roadGeo.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
     const x = pos.getX(i);
-    pos.setY(i, sampleRoad(sim.distance + x));
+    pos.setY(i, sampleRoad(sim.distance + x, params));
   }
   pos.needsUpdate = true;
   roadGeo.computeVertexNormals();

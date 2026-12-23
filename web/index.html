@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WWR — Real-Time Suspension Treadmill Simulator</title>
+    <meta name="description" content="Interactive Three.js double-wishbone treadmill simulation with live quarter-car telemetry." />
     <style>
       :root {
         --bg: #0b0f17;
@@ -42,6 +43,12 @@
       .stat { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
       .stat span:first-child { color: var(--muted); }
       .stat span:last-child { font-weight: 600; }
+      .hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+      .stats { gap: 8px; }
+      @media (max-width: 720px) {
+        .hud { width: calc(100vw - 32px); max-height: 48vh; overflow-y: auto; }
+        .stats { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; }
+      }
     </style>
   </head>
   <body>
@@ -87,9 +94,10 @@
         <button id="toggle" class="primary">Pause</button>
         <button id="reset">Reset</button>
       </div>
+      <p class="hint">Drag to orbit · scroll to zoom</p>
     </aside>
 
-    <aside class="stats">
+    <aside class="stats" aria-live="polite">
       <div class="stat"><span>Road Elevation</span><span id="st-road">0.00 cm</span></div>
       <div class="stat"><span>Wheel Travel</span><span id="st-wheel">0.00 cm</span></div>
       <div class="stat"><span>Chassis Heave</span><span id="st-chassis">0.00 cm</span></div>
